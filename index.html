@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AK Planner | پلنر و مدیریت روزانه</title>
+<meta name="description" content="AK Planner؛ پلنر روزانه فارسی با تقویم شمسی، اولویت‌بندی کارها، یادداشت روزانه، آمار هفتگی و تایمر تمرکز. بدون ثبت‌نام و کاملاً خصوصی.">
+<meta name="author" content="رایبد اکبرلو">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AK Planner | پلنر و مدیریت روزانه">
+<meta property="og:description" content="پلنر روزانه فارسی با تقویم شمسی، آمار هفتگی و تایمر تمرکز.">
+<meta property="og:locale" content="fa_IR">
+<meta name="theme-color" content="#7CFC00">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AK Planner">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="preload" href="fonts/Peyda-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://rayvolearn.vercel.app/projects/ak-planner/">
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"AK Planner","applicationCategory":"ProductivityApplication","operatingSystem":"Any","inLanguage":"fa","description":"پلنر روزانه فارسی با تقویم شمسی، عادت‌ها، اهداف و آمار","author":{"@type":"Person","name":"رایبد اکبرلو","url":"https://rayvolearn.vercel.app/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"IRR"}}
+</script>
+</head>
+<body>
+<noscript><p>برای استفاده از پلنر، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
+<div class="app">
+  <aside class="sidebar" aria-label="نوار کناری">
+    <div class="brand">
+      <img class="logo" src="assets/icons/raybodicon.png" alt="" width="38" height="38">
+      <b>AK Planner<small>طراحی: رایبد اکبرلو</small></b>
+      <button class="icon-btn" id="themeBtn" aria-label="تغییر پوسته"><i class="ico ico-adjust"></i></button>
+    </div>
+
+    <div class="side-block">
+      <div class="side-title">
+        <span id="calLabel">—</span>
+        <div class="cal-nav">
+          <button id="calPrev" aria-label="ماه قبل"><i class="ico ico-angle-right"></i></button>
+          <button id="calNext" aria-label="ماه بعد"><i class="ico ico-angle-left"></i></button>
+        </div>
+      </div>
+      <div class="grid7" id="calGrid"></div>
+      <button class="wide-btn" id="gotoToday">برو به امروز</button>
+    </div>
+
+    <div class="side-block note-box">
+      <div class="side-title"><span>یادداشت روز</span></div>
+      <textarea id="noteBox" aria-label="یادداشت روز" placeholder="نکته‌ای برای این روز بنویس..."></textarea>
+      <div class="hint">ذخیره‌ی خودکار</div>
+    </div>
+
+    <div class="side-block timer">
+      <div class="side-title"><span>تایمر تمرکز</span></div>
+      <div class="modes" id="tModes">
+        <button data-m="25" class="on">تمرکز ۲۵</button><button data-m="5">استراحت ۵</button><button data-m="15">استراحت ۱۵</button>
+      </div>
+      <div class="time" id="tTime">25:00</div>
+      <div class="row"><button class="wide-btn go" id="tGo">شروع</button><button class="wide-btn" id="tReset">بازنشانی</button></div>
+    </div>
+
+    <div class="privacy-note">اطلاعات فقط در مرورگر شما ذخیره می‌شود و به هیچ سروری ارسال نمی‌گردد.<br>توسعه‌دهنده: <a href="https://rayvolearn.vercel.app/" rel="noopener" target="_blank">Rayvo Learn</a></div>
+  </aside>
+
+  <main class="main">
+    <nav class="tabs" id="tabs" aria-label="بخش‌ها">
+      <button class="tab on" data-v="today"><i class="ico ico-calendar-day" aria-hidden="true"></i>امروز</button>
+      <button class="tab" data-v="week"><i class="ico ico-calendar-week" aria-hidden="true"></i>هفته</button>
+      <button class="tab" data-v="habits"><i class="ico ico-check-double" aria-hidden="true"></i>عادت‌ها</button>
+      <button class="tab" data-v="goals"><i class="ico ico-bullseye" aria-hidden="true"></i>اهداف</button>
+      <button class="tab" data-v="stats"><i class="ico ico-chart-bar" aria-hidden="true"></i>آمار</button>
+    </nav>
+    <div data-view="today">
+    <div class="topbar">
+      <div class="date-head">
+        <button class="nav-btn" id="prevDay" aria-label="روز قبل"><i class="ico ico-angle-right"></i></button>
+        <div>
+          <h1 class="weekday" id="weekdayLabel">—</h1>
+          <div class="sub"><span id="fullDateLabel">—</span><span class="tag" id="relTag" hidden></span></div>
+        </div>
+        <button class="nav-btn" id="nextDay" aria-label="روز بعد"><i class="ico ico-angle-left"></i></button>
+      </div>
+      <div class="stats">
+        <div class="stat-card"><div class="num" id="statTotal">۰</div><div class="lbl">کل کارها</div></div>
+        <div class="stat-card teal"><div class="num" id="statDone">۰</div><div class="lbl">انجام‌شده</div></div>
+        <div class="stat-card accent"><div class="num" id="statLeft">۰</div><div class="lbl">باقی‌مانده</div></div>
+        <div class="stat-card amber"><div class="num" id="statStreak">۰</div><div class="lbl"><i class="ico ico-fire"></i> روز متوالی</div></div>
+      </div>
+    </div>
+
+    <section class="panel" aria-label="کارهای روز">
+      <div class="progress-row">
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="pbar"><i id="progressFill"></i></div>
+        <div class="progress-num" id="progressNum">۰٪</div>
+      </div>
+      <div class="add-row">
+        <input type="text" id="taskInput" maxlength="200" autocomplete="off" aria-label="کار جدید" placeholder="یک کار تازه بنویس و اینتر بزن…">
+        <div class="prio-select" id="prioSelect" role="group" aria-label="اولویت">
+          <button type="button" class="prio-pill" data-p="low"><i></i>کم‌اهمیت</button>
+          <button type="button" class="prio-pill active" data-p="medium"><i></i>متوسط</button>
+          <button type="button" class="prio-pill" data-p="high"><i></i>مهم</button>
+        </div>
+        <button class="add-btn" id="addBtn">افزودن</button>
+      </div>
+      <div class="toolbar">
+        <div class="chips" id="chips">
+          <button class="chip on" data-f="all">همه</button><button class="chip" data-f="active">باقی‌مانده</button><button class="chip" data-f="done">انجام‌شده</button>
+        </div>
+        <input class="search" type="search" id="search" aria-label="جستجو" placeholder="جستجو در کارها…">
+      </div>
+      <ul class="tasks" id="taskList"></ul>
+      <div class="empty-state" id="emptyState" hidden><div class="big"><i class="ico ico-lg ico-check"></i></div><span id="emptyText"></span></div>
+      <div class="foot-row">
+        <div class="btn-group">
+          <button class="ghost" id="carry"><i class="ico ico-arrow-left"></i>انتقال ناتمام‌ها به فردا</button>
+          <button class="ghost danger" id="clearDone"><i class="ico ico-trash"></i>پاک‌کردن انجام‌شده‌ها</button>
+        </div>
+        <div class="btn-group">
+          <button class="ghost" id="exportBtn"><i class="ico ico-download"></i>پشتیبان‌گیری</button>
+          <button class="ghost" id="importBtn"><i class="ico ico-upload"></i>بازیابی</button>
+          <button class="ghost" id="printBtn"><i class="ico ico-print"></i>چاپ</button>
+          <input type="file" id="importFile" accept="application/json" hidden>
+        </div>
+      </div>
+      <div class="kbd"><kbd>/</kbd> جستجو · <kbd>N</kbd> کار جدید · <kbd>←</kbd><kbd>→</kbd> روز قبل/بعد</div>
+    </section>
+
+    <section class="panel" aria-label="آمار هفتگی">
+      <h2>عملکرد ۷ روز اخیر <span id="weekAvg"></span></h2>
+      <div class="week" id="week"></div>
+    </section>
+    </div>
+
+    <div data-view="week" hidden>
+      <section class="panel"><h2 id="weekTitle">نمای هفتگی</h2><div class="week-grid" id="weekView"></div></section>
+    </div>
+    <div data-view="habits" hidden>
+      <section class="panel"><h2>ردیاب عادت‌ها (۷ روز اخیر)</h2>
+        <div class="add-line"><input type="text" id="habitInput" maxlength="60" aria-label="عادت جدید" placeholder="عادت جدید؛ مثلاً مطالعه ۳۰ دقیقه…"><button class="add-btn" id="habitAdd">افزودن</button></div>
+        <div id="habitList"></div></section>
+    </div>
+    <div data-view="goals" hidden>
+      <section class="panel"><h2>اهداف و پیشرفت</h2>
+        <div class="add-line"><input type="text" id="goalInput" maxlength="80" aria-label="عنوان هدف" placeholder="هدف؛ مثلاً تمام‌کردن دوره‌ی جاوااسکریپت"><input type="number" id="goalTarget" min="1" max="100000" value="10" aria-label="مقدار هدف"><button class="add-btn" id="goalAdd">افزودن</button></div>
+        <div id="goalList"></div></section>
+    </div>
+    <div data-view="stats" hidden>
+      <section class="panel"><h2>آمار کلی</h2><div id="statsBox"></div></section>
+      <section class="panel"><h2>نقشه‌ی فعالیت ۱۲ هفته اخیر</h2><div class="heat" id="heat" aria-label="نقشه‌ی فعالیت"></div></section>
+    </div>
+
+    <aside class="promo">
+      <img src="assets/icons/raybodicon.png" alt="" width="48" height="48">
+      <div><b>AK Planner یکی از پروژه‌های Rayvo Learn است</b><p>پروژه‌های فرانت‌اند بیشتر با دمو آنلاین و دوره‌های HTML/CSS، جاوااسکریپت و لاراول را ببین.</p></div>
+      <a href="https://rayvolearn.vercel.app/" target="_blank" rel="noopener">پروژه‌ها</a>
+      <a class="alt" href="https://rayvolearn.vercel.app/courses/" target="_blank" rel="noopener">دوره‌ها</a>
+      <a class="alt" href="https://github.com/raybod179-oss" target="_blank" rel="noopener">GitHub</a>
+    </aside>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn">بازگردانی</button></div>
+
+<script src="js/jalali.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
